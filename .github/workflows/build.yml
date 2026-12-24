@@ -18,7 +18,13 @@ jobs:
         with:
           gradle-version: '7.5'
       - name: Build
-        run: gradle assembleDebug --stacktrace > build.log 2>&1; echo EXIT:$?; tail -n 200 build.log; test -f app/build/outputs/apk/debug/app-debug.apk
+        run: |
+          set +e
+          gradle assembleDebug --stacktrace > build.log 2>&1
+          echo EXIT:$?
+          grep -A 40 "FAILURE" build.log
+          tail -n 80 build.log
+          test -f app/build/outputs/apk/debug/app-debug.apk
       - if: always()
         uses: actions/upload-artifact@v4
         with:
