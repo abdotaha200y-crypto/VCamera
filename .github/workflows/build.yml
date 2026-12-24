@@ -12,10 +12,11 @@ jobs:
         with:
           distribution: temurin
           java-version: 11
+      - uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '7.5'
       - name: Build
-        run: |
-          chmod +x gradlew
-          ./gradlew assembleDebug --stacktrace
+        run: gradle assembleDebug --stacktrace
       - uses: actions/upload-artifact@v4
         with:
           name: VCamera-APK
