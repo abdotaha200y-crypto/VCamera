@@ -12,11 +12,19 @@ jobs:
         with:
           distribution: temurin
           java-version: 11
+      - uses: android-actions/setup-android@v3
+      - name: Install NDK
+        run: sdkmanager "ndk;25.2.9519653" "cmake;3.22.1"
       - uses: gradle/actions/setup-gradle@v3
         with:
           gradle-version: '7.5'
       - name: Build
-        run: gradle assembleDebug --stacktrace
+        run: gradle assembleDebug --stacktrace > build.log 2>&1; echo EXIT:$?; tail -n 200 build.log; test -f app/build/outputs/apk/debug/app-debug.apk
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Build-Log
+          path: build.log
       - uses: actions/upload-artifact@v4
         with:
           name: VCamera-APK
